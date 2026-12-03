@@ -10,15 +10,8 @@ public class OrganizationController {
         this.repo = organizationRepository;
     }
 
-    @PostMapping
-    public  Organization create(@RequestBody Organization org){
-        org.setStatus("Pending");
-        return repo.save(org);
-    }
     @GetMapping
-    public List<Organization> list(){
-        return repo.findAll();
+    public List<Organization> list(@RequestParam(required = false) String type){
+        return type == null ? repo.findAll():repo.findByType(type);
     }
-
-
 }
