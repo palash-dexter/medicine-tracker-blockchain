@@ -1,4 +1,5 @@
-package com.example.medicine_tracker_blockchain;
+package com.example.medicine_tracker_blockchain.auth;
+import com.example.medicine_tracker_blockchain.organization.Organization;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.UUID;

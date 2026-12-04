@@ -1,4 +1,4 @@
-package com.example.medicine_tracker_blockchain;
+package com.example.medicine_tracker_blockchain.organization;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

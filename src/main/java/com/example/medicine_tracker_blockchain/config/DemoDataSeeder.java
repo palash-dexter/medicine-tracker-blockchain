@@ -1,5 +1,7 @@
-package com.example.medicine_tracker_blockchain;
+package com.example.medicine_tracker_blockchain.config;
 
+import com.example.medicine_tracker_blockchain.organization.Organization;
+import com.example.medicine_tracker_blockchain.organization.OrganizationRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 

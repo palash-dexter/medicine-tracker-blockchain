@@ -1,4 +1,4 @@
-package com.example.medicine_tracker_blockchain;
+package com.example.medicine_tracker_blockchain.organization;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
