@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/transfers")
-public class TransferController {
+public class  TransferController {
 
     private final TransferRepository transferRepo;
     private final BatchRepository batchRepo;

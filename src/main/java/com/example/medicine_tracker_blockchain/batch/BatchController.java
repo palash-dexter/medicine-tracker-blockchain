@@ -3,6 +3,7 @@ package com.example.medicine_tracker_blockchain.batch;
 import com.example.medicine_tracker_blockchain.organization.Organization;
 import com.example.medicine_tracker_blockchain.organization.OrganizationRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -61,5 +62,29 @@ public class BatchController {
         Batch b = batchRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Batch not found"));
         return BatchResponse.from(b);
+    }
+
+    public record RecallRequest (@NotBlank String reason){}
+    @PostMapping("/{id}/recall")
+    public BatchResponse recall(@PathVariable UUID id, @RequestHeader("X-Org-Id") UUID orgId, @Valid @RequestBody RecallRequest req){
+        Batch b = batchRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Batch not found"));
+        Organization org = orgRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
+
+        boolean isBatchManufacture = b.getManufacturer().getId().equals(orgId);
+
+        boolean isRegulator = "REGULATOR".equals(org.getType());
+        if(!isBatchManufacture && !isRegulator){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only MANUFACTURER and REGULATOR can create batch");
+        }
+        if(b.getStatus() ==  BatchStatus.RECALLED){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Batch already recalled");
+        }
+        b.setStatus(BatchStatus.RECALLED);
+        b.setRecallReason(req.reason());
+        b.setRecalledAt(Instant.now());
+
+        return  BatchResponse.from(batchRepo.save(b));
     }
 }

@@ -32,4 +32,6 @@ public class Batch {
     private BatchStatus status;
 
     private Instant createdAt;
+    private String recallReason;
+    private Instant recalledAt;
 }
