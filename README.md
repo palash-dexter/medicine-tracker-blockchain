@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Medicine Tracker Blockchain
 
 [![Spring Boot](https://img.shields.io/badge/Spring--Boot-3.0+-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -139,3 +140,7 @@ Counterfeit and substandard medicines pose a critical threat to global public he
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
+=======
+# medicine-tracker-blockchain
+$END$
+>>>>>>> Stashed changes
