@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -47,5 +48,18 @@ public class BatchController {
         b.setCreatedAt(Instant.now());
 
         return BatchResponse.from(batchRepo.save(b));
+    }
+    @GetMapping
+    public List<BatchResponse> getBatches(@RequestHeader("X-Org-Id") UUID orgId){
+        return batchRepo.findByManufacturerIdOrderByCreatedAtDesc(orgId)
+                .stream()
+                .map(BatchResponse::from)
+                .toList();
+    }
+    @GetMapping("/{id}")
+    public BatchResponse get(@PathVariable UUID id){
+        Batch b = batchRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Batch not found"));
+        return BatchResponse.from(b);
     }
 }
