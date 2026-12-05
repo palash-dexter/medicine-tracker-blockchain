@@ -140,7 +140,3 @@ Counterfeit and substandard medicines pose a critical threat to global public he
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
-=======
-# medicine-tracker-blockchain
-$END$
->>>>>>> Stashed changes
