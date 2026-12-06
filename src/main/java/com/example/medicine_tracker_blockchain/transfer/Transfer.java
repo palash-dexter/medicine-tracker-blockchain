@@ -1,4 +1,4 @@
-package com.example.medicine_tracker_blockchain.Transfer;
+package com.example.medicine_tracker_blockchain.transfer;
 
 import com.example.medicine_tracker_blockchain.batch.Batch;
 import com.example.medicine_tracker_blockchain.organization.Organization;

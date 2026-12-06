@@ -1,6 +1,5 @@
-package com.example.medicine_tracker_blockchain.Transfer;
+package com.example.medicine_tracker_blockchain.transfer;
 
-import com.example.medicine_tracker_blockchain.Transfer.TransferRepository;
 import com.example.medicine_tracker_blockchain.batch.Batch;
 import com.example.medicine_tracker_blockchain.batch.BatchRepository;
 import com.example.medicine_tracker_blockchain.batch.BatchStatus;
@@ -18,7 +17,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/transfers")
-public class  TransferController {
+public class TransferController {
 
     private final TransferRepository transferRepo;
     private final BatchRepository batchRepo;
@@ -88,5 +87,53 @@ public class  TransferController {
         b.setStatus(BatchStatus.IN_TRANSIT);
 
         return Response.from(transferRepo.save(t));
+    }
+
+    @PostMapping("/{id}/confirm")
+    @Transactional
+    public Response confirm(@PathVariable UUID id, @RequestHeader("X-Org-Id") UUID orgId) {
+        Transfer t = loadPendingFor(id, orgId);
+        Batch b = t.getBatch();
+
+        if (b.getStatus() == BatchStatus.RECALLED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Batch is recalled");
+        }
+
+        t.setStatus(TransferStatus.CONFIRMED);
+        t.setConfirmedAt(Instant.now());
+        b.setCurrentOwner(t.getToOrg());
+        b.setStatus(BatchStatus.RECEIVED);
+
+        return Response.from(transferRepo.save(t));
+    }
+
+    @PostMapping("/{id}/reject")
+    @Transactional
+    public Response reject(@PathVariable UUID id, @RequestHeader("X-Org-Id") UUID orgId) {
+        Transfer t = loadPendingFor(id, orgId);
+        Batch b = t.getBatch();
+
+        t.setStatus(TransferStatus.REJECTED);
+
+        if (b.getStatus() != BatchStatus.RECALLED) {
+            boolean stillAtManufacturer =
+                    b.getCurrentOwner().getId().equals(b.getManufacturer().getId());
+            b.setStatus(stillAtManufacturer ? BatchStatus.CREATED : BatchStatus.RECEIVED);
+        }
+
+        return Response.from(transferRepo.save(t));
+    }
+
+    private Transfer loadPendingFor(UUID id, UUID orgId) {
+        Transfer t = transferRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transfer not found"));
+        if (!t.getToOrg().getId().equals(orgId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only the receiving organization can do this");
+        }
+        if (t.getStatus() != TransferStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Transfer already processed");
+        }
+        return t;
     }
 }

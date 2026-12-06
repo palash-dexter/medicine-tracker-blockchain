@@ -1,4 +1,4 @@
-package com.example.medicine_tracker_blockchain.Transfer;
+package com.example.medicine_tracker_blockchain.transfer;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
