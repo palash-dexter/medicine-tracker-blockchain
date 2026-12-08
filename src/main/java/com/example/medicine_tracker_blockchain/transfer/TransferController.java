@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -135,5 +136,25 @@ public class TransferController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Transfer already processed");
         }
         return t;
+        }
+    @GetMapping
+    public List<Response> list(@RequestHeader("X-Org-Id") UUID orgId,
+                               @RequestParam(defaultValue = "incoming") String direction,
+                               @RequestParam(required = false) TransferStatus status) {
+
+        List<Transfer> transfers;
+        if ("incoming".equals(direction)) {
+            transfers = transferRepo.findByToOrgIdOrderByCreatedAtDesc(orgId);
+        } else if ("outgoing".equals(direction)) {
+            transfers = transferRepo.findByFromOrgIdOrderByCreatedAtDesc(orgId);
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "direction must be incoming or outgoing");
+        }
+
+        return transfers.stream()
+                .filter(t -> status == null || t.getStatus() == status)
+                .map(Response::from)
+                .toList();
     }
-}
+    }

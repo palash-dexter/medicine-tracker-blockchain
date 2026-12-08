@@ -32,7 +32,4 @@ public class Transfer {
 
     private Instant createdAt;
     private Instant confirmedAt;
-
-
-
 }

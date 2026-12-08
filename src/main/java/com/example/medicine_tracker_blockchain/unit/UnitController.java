@@ -29,20 +29,23 @@ public class UnitController {
         if(!b.getManufacturer().getId().equals(orgId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Org Id not match");
         }
-        if(unitRepository.existsById(batchId)) {
+        if(unitRepository.existsByBatchId(batchId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Serials already exist");
         }
 
+//        String prefix = b.getId().toString().substring(0, 8).toUpperCase();
+//        List<Unit> units = new ArrayList<>();
+//        for (int i = 1; i < b.getQuantity(); i++) {
+//            Unit unit = new Unit();
+//            unit.setSerialNumber(String.format("%s-%05d", prefix, i));
+//            unit.setBatch(b);
+//            unit.setStatus(UnitStatus.IN_STOCK);
+//            units.add(unit);
+//        }
+//        unitRepository.saveAll(units);
+//        return Map.of("generated", units.size());
         String prefix = b.getId().toString().substring(0, 8).toUpperCase();
-        List<Unit> units = new ArrayList<>();
-        for (int i = 1; i < b.getQuantity(); i++) {
-            Unit unit = new Unit();
-            unit.setSerialNumber(String.format("%s-%05d", prefix, i));
-            unit.setBatch(b);
-            unit.setStatus(UnitStatus.IN_STOCK);
-            units.add(unit);
-        }
-        unitRepository.saveAll(units);
-        return Map.of("genrated", units.size());
+        int count = unitRepository.generateUnits(batchId, prefix, b.getQuantity());
+        return Map.of("generated", count);
     }
 }
