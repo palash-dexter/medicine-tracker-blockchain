@@ -51,7 +51,12 @@ public class BatchController {
         return BatchResponse.from(batchRepo.save(b));
     }
     @GetMapping
-    public List<BatchResponse> getBatches(@RequestHeader("X-Org-Id") UUID orgId){
+    public List<BatchResponse> getBatches(@RequestHeader("X-Org-Id") UUID orgId) {
+        Organization org = orgRepo.findById(orgId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
+        if(!"MANUFACTURER".equals(org.getType())){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only MANUFACTURER can create batch");
+        }
         return batchRepo.findByManufacturerIdOrderByCreatedAtDesc(orgId)
                 .stream()
                 .map(BatchResponse::from)
