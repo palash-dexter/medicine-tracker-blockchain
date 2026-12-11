@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/v1/inventory")
 public class InventoryController {
     private final BatchRepository batchRepository;
     public InventoryController(BatchRepository batchRepository) {
         this.batchRepository = batchRepository;
     }
     public record InventoryItem(
-            UUID batchId,
+            UUID id,
             String medicineName,
             String strength,
             String batchNumber,
@@ -44,7 +44,7 @@ public class InventoryController {
 
     @GetMapping
     public List<InventoryItem>list(@RequestHeader("X-Org-Id") UUID orgId){
-        return batchRepository.findByManufacturerIdOrderByCreatedAtDesc(orgId)
+        return batchRepository.findByCurrentOwnerIdOrderByCreatedAtDesc(orgId)
                 .stream()
                 .map(InventoryItem::from)
                 .toList();

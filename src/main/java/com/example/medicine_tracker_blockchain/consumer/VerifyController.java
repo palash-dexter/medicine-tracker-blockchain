@@ -99,7 +99,7 @@ public class VerifyController {
     private void saveScan(String serial, String result, String ip) {
         ScanLog log = new ScanLog();
         log.setSerialNumber(serial);
-        log.setResult(result);
+        log.setResult(VerifyResult.GENUINE);
         log.setIpAddress(ip);
         log.setScannedAt(Instant.now());
         scanRepo.save(log);

@@ -53,7 +53,10 @@ public class BatchController {
         Organization org = orgRepo.findById(orgId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
         if(!"MANUFACTURER".equals(org.getType())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only MANUFACTURER can create batch");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only MANUFACTURER can view manufacturer batches"
+            );
         }
         return batchRepo.findByManufacturerIdOrderByCreatedAtDesc(orgId)
                 .stream()

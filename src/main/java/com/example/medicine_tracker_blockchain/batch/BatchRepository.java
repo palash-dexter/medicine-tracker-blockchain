@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface BatchRepository  extends JpaRepository<Batch, UUID> {
     List<Batch> findByManufacturerIdOrderByCreatedAtDesc(UUID manufacturerId);
+    List<Batch> findByCurrentOwnerIdOrderByCreatedAtDesc(UUID ownerId);
 }

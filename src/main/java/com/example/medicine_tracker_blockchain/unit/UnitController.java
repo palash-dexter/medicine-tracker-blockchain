@@ -21,6 +21,13 @@ public class UnitController {
         this.unitRepository = unitRepository;
         this.batchRepository = batchRepository;
     }
+    @GetMapping
+    public List<String> list(@PathVariable UUID batchId) {
+        return unitRepository.findByBatchIdOrderBySerialNumber(batchId)
+                .stream()
+                .map(Unit::getSerialNumber)
+                .toList();
+    }
 
     // Generates individual medicine units for an existing manufacturing batch.
     @PostMapping("/generate")

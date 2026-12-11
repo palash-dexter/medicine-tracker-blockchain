@@ -17,7 +17,7 @@ public class ScanLog {
     private String serialNumber;
     private Instant scannedAt;
     @Enumerated(EnumType.STRING)
-    private String result;
+    private VerifyResult result;
     private String ipAddress;
 
 }

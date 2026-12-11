@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,4 +25,5 @@ public interface UnitRepository  extends JpaRepository<Unit, UUID> {
                       @Param("prefix") String prefix,
                       @Param("qty") int qty);
     Optional<Unit> findBySerialNumber(String serialNumber);
+    List<Unit> findByBatchIdOrderBySerialNumber(UUID  batchId);
 }
