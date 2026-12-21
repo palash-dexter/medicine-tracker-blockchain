@@ -12,9 +12,11 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins(
                         "http://localhost:5173",
-                        "https://medicine-tracker-blockchain-frontend-6a8akp0yj-no-a53e.vercel.app"
+                        "https://medicine-tracker-blockchain-frontend-6a8akp0yj-no-a53e.vercel.app",
+                        "https://medicine-tracker-blockchain-frontend-c4udc2dxd-no-a53e.vercel.app"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                .allowCredentials(true);
     }
 }
