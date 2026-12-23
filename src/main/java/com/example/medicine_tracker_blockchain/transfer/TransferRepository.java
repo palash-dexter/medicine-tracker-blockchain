@@ -12,5 +12,5 @@ public interface TransferRepository extends JpaRepository<Transfer, UUID> {
             UUID batchId,
             TransferStatus status
     );
-
+    List<Transfer> findByBatch_IdOrderByCreatedAtAsc(UUID batchId);
 }
