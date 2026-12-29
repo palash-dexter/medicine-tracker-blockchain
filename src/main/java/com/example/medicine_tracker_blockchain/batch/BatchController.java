@@ -72,25 +72,23 @@ public class BatchController {
 
     public record RecallRequest (@NotBlank String reason){}
     @PostMapping("/{id}/recall")
-    public BatchResponse recall(@PathVariable UUID id, @RequestHeader("X-Org-Id") UUID orgId, @Valid @RequestBody RecallRequest req){
+    public BatchResponse recall(@PathVariable UUID id,
+                                @RequestHeader("X-Org-Id") UUID orgId,
+                                @Valid @RequestBody RecallRequest req) {
         Batch b = batchRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Batch not found"));
-        Organization org = orgRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
 
-        boolean isBatchManufacture = b.getManufacturer().getId().equals(orgId);
-
-        boolean isRegulator = "REGULATOR".equals(org.getType());
-        if(!isBatchManufacture && !isRegulator){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only MANUFACTURER and REGULATOR can create batch");
+        if (!b.getManufacturer().getId().equals(orgId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the batch's manufacturer can recall it");
         }
-        if(b.getStatus() ==  BatchStatus.RECALLED){
+        if (b.getStatus() == BatchStatus.RECALLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Batch already recalled");
         }
+
         b.setStatus(BatchStatus.RECALLED);
         b.setRecallReason(req.reason());
         b.setRecalledAt(Instant.now());
 
-        return  BatchResponse.from(batchRepo.save(b));
+        return BatchResponse.from(batchRepo.save(b));
     }
 }
